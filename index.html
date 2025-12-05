@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Soccer Analyzer</title>
+  <style>
+    body { font-family: Arial; background:#f5f5f5; margin:0; padding:20px; }
+    .card { background:#fff; padding:20px; border-radius:12px; box-shadow:0 4px 10px rgba(0,0,0,0.1); margin-bottom:20px; }
+    h2 { margin-top:0; }
+    textarea { width:100%; height:150px; padding:10px; border-radius:8px; border:1px solid #ccc; }
+    button { padding:12px 20px; border:none; border-radius:10px; cursor:pointer; background:#007bff; color:white; font-size:16px; }
+    #output { white-space:pre-wrap; background:#eef; padding:15px; border-radius:10px; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2>E-Soccer Analyzer (Baseado em padrões da Superbet)</h2>
+    <p>Cole aqui o histórico das últimas partidas (8 min ou 12 min):</p>
+    <textarea id="input"></textarea>
+    <br><br>
+    <button onclick="analyze()">Analisar e Gerar Palpite</button>
+  </div>
+
+  <div class="card">
+    <h2>Resultado da Análise</h2>
+    <div id="output">Nenhuma análise ainda.</div>
+  </div>
+
+<script>
+function analyze() {
+  const text = document.getElementById("input").value.trim();
+  if (!text) {
+    document.getElementById("output").innerText = "Cole partidas primeiro!";
+    return;
+  }
+
+  const lines = text.split(/\n|,/).map(x => x.trim()).filter(x => x);
+  let golsA = 0, golsB = 0;
+  let partidas = 0;
+
+  lines.forEach(l => {
+    const match = l.match(/(\d+)\D+(\d+)/);
+    if (match) {
+      golsA += parseInt(match[1]);
+      golsB += parseInt(match[2]);
+      partidas++;
+    }
+  });
+
+  if (partidas === 0) {
+    document.getElementById("output").innerText = "Não encontrei placares válidos.";
+    return;
+  }
+
+  const media = (golsA + golsB) / partidas;
+  let palpite = "";
+
+  if (media >= 5) palpite = "⭐ Over 4.5 gols (tendência forte de jogos abertos)";
+  else if (media >= 4) palpite = "🔥 Over 3.5 gols";
+  else if (media >= 3) palpite = "⚽ Over 2.5 gols";
+  else palpite = "❗ Under 3.5 (jogos mais travados)";
+
+  document.getElementById("output").innerHTML = `
+    📊 Partidas analisadas: ${partidas}
+    \n⚽ Gols do mandante: ${golsA}
+    \n⚽ Gols do visitante: ${golsB}
+    \n📈 Média por jogo: ${media.toFixed(2)} gols
+    \n📢 Palpite recomendado: ${palpite}
+  `;
+}
+</script>
+
+</body>
+</html>
